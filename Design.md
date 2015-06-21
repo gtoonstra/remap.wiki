@@ -60,40 +60,27 @@ One mapper is started for each file to be processed. The core daemon has receive
 The core instantiates the file reader, passing the name of the input file. The input file reader is then
 ready to produce k,v pairs. As soon as the core is ready, it calls "process" to process the next 100 records.
 
-The core also instantiates formatter plugin objects for each reducer set and number of reducers, so one formatter
-plugin object per output file. 
+The core also instantiates formatter plugin objects for each reducer set and number of reducers, so one formatter plugin object per output file. 
 
-The mapper reader plugin actually reads the file. No attempt is made by the core to read or understand the file format. 
-This reader 'yields' the results for each object in a key/value set to the core. The core passes the k,v set to the 
-mapper plugin along with a dictionary of formatters. The mapper plugin maps the object into new kx,vx objects and
-calls its specific formatter for each type, as many times as needed ( or 0 ).
+The mapper reader plugin actually reads the file. No attempt is made by the core to read or understand the file format. This reader 'yields' the results for each object in a key/value set to the core. The core passes the k,v set to the mapper plugin along with a dictionary of formatters. The mapper plugin maps the object into new kx,vx objects and calls its specific formatter for each type, as many times as needed ( or 0 ).
 
-The core creates a new instance of the formatter for each output file. So the formatter must implement "init" to 
-initialize the output file. The core passes in the filename. After every 50 mapping operations and if a new operation is about
-to take place, the core verifies file size on disk and creates a new instance of the formatter plugin if the file size is
-exceeded, telling the old formatter to close the file prior to being disposed.
+The core creates a new instance of the formatter for each output file. So the formatter must implement "init" to initialize the output file. The core passes in the filename. After every 50 mapping operations and if a new operation is about to take place, the core verifies file size on disk and creates a new instance of the formatter plugin if the file size is exceeded, telling the old formatter to close the file prior to being disposed.
 
-The output of the mapper can be in any file format imaginable. The implementation for working with those file types is
-at the discretion of the mapper process, but obviously the reducer must be able to work with that filetype as well
-( to read it ). 
+The output of the mapper can be in any file format imaginable. The implementation for working with those file types is at the discretion of the mapper process, but obviously the reducer must be able to work with that filetype as well ( to read it ). 
 
 ***The reducer***
 
-The reducer has up to as many input files as there are mappers. At this point it is guaranteed that one reducer will process
-the input files and that there are no keys in the data that should belong to a different reducer.
+The reducer has up to as many input files as there are mappers. At this point it is guaranteed that one reducer will process the input files and that there are no keys in the data that should belong to a different reducer.
 
 Prior to starting the reducer, the core sorts the input files. 
 
-In this case, the same core process starts a workflow to deal with a reducer instead. It uses the same process to create
-an input file reader object, passing in the filename to open. It is single-threaded, so the core opens one input file 
-at a time. 
+In this case, the same core process starts a workflow to deal with a reducer instead. It uses the same process to create an input file reader object, passing in the filename to open. It is single-threaded, so the core opens one input file at a time. 
 
 The reducer produces output files in the final output directory. It overwrites existing files.
 
 ***Core daemon responsibilities***
 
-The core is responsible for maintaining the validity of the output files. A mapper process either succeeds when everything is
-confirmed processed in its entirety or it fails in its entirety. 
+The core is responsible for maintaining the validity of the output files. A mapper process either succeeds when everything is confirmed processed in its entirety or it fails in its entirety. 
 
 The core daemon should produce 1 minute heartbeats to the app initiator to indicate it is still processing.
 This heartbeat message contains a percentage of completeness.
@@ -104,29 +91,29 @@ It is not necessary to include any output files, because the output file names c
 
 jobid = a uuid to identify a specific job run.
 coreid = locally unique identifier for a core, unique per node.
-
-/remote = mount for distributed file system (ceph). Or... just a created directory on a local system, or a softlink on a local system
-/local = mount for local file system. Always a directory on a local system, or a softlink to some other location
-/remote/job/<jobid> = main directory where a job is initiated
-/remote/job/<jobid>/app = App files are copied here, so that it is known which version of the app was used for the job
-/remote/app/xxx/yyy/zzz = directory to files for a particular application
-/remote/data/xxx/yyy/zzz = data directory with custom hierarchy, user specific, input or output
-/remote/im/<jobid>/reducer-0000 = Intermediate files destined for reducer-0000
-/remote/im/<jobid>/reducer-0001 = Intermediate files destined for reducer-0001, etc...
-/remote/cluster/blacklist = A file with blacklisted nodes.
-/local/tmp/<coreid>/whatever = Temporary local files for mappers or reducers, if needed
+ 
+    /remote = mount for distributed file system (ceph). Or... just a created directory on a local system, or a softlink on a local system
+    /local = mount for local file system. Always a directory on a local system, or a softlink to some other location
+    /remote/job/<jobid> = main directory where a job is initiated
+    /remote/job/<jobid>/app = App files are copied here, so that it is known which version of the app was used for the job
+    /remote/app/xxx/yyy/zzz = directory to files for a particular application
+    /remote/data/xxx/yyy/zzz = data directory with custom hierarchy, user specific, input or output
+    /remote/im/<jobid>/reducer-0000 = Intermediate files destined for reducer-0000
+    /remote/im/<jobid>/reducer-0001 = Intermediate files destined for reducer-0001, etc...
+    /remote/cluster/blacklist = A file with blacklisted nodes.
+    /local/tmp/<coreid>/whatever = Temporary local files for mappers or reducers, if needed
 
 ***Files of interest***
 
-/remote/app/xxx/yyy/zzz/app.json = Configuration file for the app.
+    /remote/app/xxx/yyy/zzz/app.json = Configuration file for the app.
 
-/remote/job/<jobid>/app.log = Global log file that indicates general progress for the run. Written to by the app initiator only.
-/remote/job/<jobid>/jobconfig.json = File indicating how the network resolved nodes/cores to process the application. Explains the config of the job.
-/remote/job/<jobid>/progress/mapper-0000.json = Progress file for mapper 0000, written in 10% quartiles.
-/remote/job/<jobid>/progress/mapper-0001.json = Progress file for mapper 0001, written in 10% quartiles.
-/remote/job/<jobid>/progress/reducer-0000.json = Progress file for reducer 0000, written in 10% quartiles.
-/remote/job/<jobid>/consolidated-progress.json = Consolidated progress file.
-/remote/job/<jobid>/result = Result file for the job: INCOMPLETE, FAIL, OK
+    /remote/job/<jobid>/app.log = Global log file that indicates general progress for the run. Written to by the app initiator only.
+    /remote/job/<jobid>/jobconfig.json = File indicating how the network resolved nodes/cores to process the application. Explains the config of the job.
+    /remote/job/<jobid>/progress/mapper-0000.json = Progress file for mapper 0000, written in 10% quartiles.
+    /remote/job/<jobid>/progress/mapper-0001.json = Progress file for mapper 0001, written in 10% quartiles.
+    /remote/job/<jobid>/progress/reducer-0000.json = Progress file for reducer 0000, written in 10% quartiles.
+    /remote/job/<jobid>/consolidated-progress.json = Consolidated progress file.
+    /remote/job/<jobid>/result = Result file for the job: INCOMPLETE, FAIL, OK
 
 ***Starting a job***
 
@@ -146,10 +133,10 @@ can be anything (folder indicated by user). <folder>/file1.txt  (etc)
 
 mapper output file:
 
-<purpose> = a string identifying the purpose for the reducer. 
-<reducer-id> = the id of a specific reducer
-<mapper-id> = this mapper id
-<part-id> = files created at boundaries of 64MB filesize. 
+purpose = a string identifying the purpose for the reducer. 
+reducer-id = the id of a specific reducer
+mapper-id = this mapper id
+part-id = files created at boundaries of 64MB filesize. 
 
     /remote/im/<jobid>/<purpose>/<reducer-id>/mapper-<mapperid>-part-<partid>
     /remote/im/<jobid>/default/reducer-0000/mapper-0000-part-00000
