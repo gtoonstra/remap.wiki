@@ -91,6 +91,7 @@ at a time.
 The reducer produces output files in the final output directory. It overwrites existing files.
 
 ***Core daemon responsibilities***
+
 The core is responsible for maintaining the validity of the output files. A mapper process either succeeds when everything is
 confirmed processed in its entirety or it fails in its entirety. 
 
@@ -140,6 +141,7 @@ all cores should respond.
 ***Mapper/reducer file templates***
 
 mapper input file: 
+
 can be anything (folder indicated by user). <folder>/file1.txt  (etc)
 
 mapper output file:
@@ -159,6 +161,7 @@ mapper output file:
     /remote/im/<jobid>/byage/reducer-0002/mapper-0000-part-00000
 
 reducer input file(s):
+
     /remote/im/<jobid>/<reducer-id>/*
     /remote/im/<jobid>/default/reducer-0001/mapper-0000-part-00000
     /remote/im/<jobid>/default/reducer-0001/mapper-0000-part-00001
@@ -166,6 +169,7 @@ reducer input file(s):
     /remote/im/<jobid>/default/reducer-0001/mapper-0003-part-00003
 
 reducer output file(s):
+
     /remote/data/<hierarchy>/wordcounts/default/reducer-0000-part-00000
     /remote/data/<hierarchy>/wordcounts/default/reducer-0000-part-00001
     /remote/data/<hierarchy>/wordcounts/default/reducer-0001-part-00000
