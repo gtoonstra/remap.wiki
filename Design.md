@@ -102,8 +102,8 @@ It is not necessary to include any output files, because the output file names c
 
 ***Directory trees***
 
-<jobid> = a uuid to identify a specific job run.
-<coreid> = locally unique identifier for a core, unique per node.
+jobid = a uuid to identify a specific job run.
+coreid = locally unique identifier for a core, unique per node.
 
 /remote = mount for distributed file system (ceph). Or... just a created directory on a local system, or a softlink on a local system
 /local = mount for local file system. Always a directory on a local system, or a softlink to some other location
