@@ -18,20 +18,20 @@ Brokers have a list of the senderid's of cores on their local network.
 
 Message topics have two different templates. One follows a specific naming convention that controls their scope, msgtype and sender id
 
-[scope].[msgtype].[senderid] {data}
+    [scope].[msgtype].[senderid] {data}
 
-scope = either global, notlocal, local; global = all nodes, notlocal = all nodes except local, local = only local nodes.
-msgtype = the name of the message
-senderid = self explanatory
-data = a dictionary of elements 
+    scope = either global, notlocal, local; global = all nodes, notlocal = all nodes except local, local = only local nodes.
+    msgtype = the name of the message
+    senderid = self explanatory
+    data = a dictionary of elements 
 
 The other sends messages from one unidentified endpoint to a known endpoint directly, intended for informal communications where sender and recipient do not yet know each other.
 
-[recipientid].[msgtype].[senderid] {data}
+    [recipientid].[msgtype].[senderid] {data}
 
-recipientid = the id of the intended receiver for the message
-msgtype = name of the message
-senderid = the id of the sender
+    recipientid = the id of the intended receiver for the message
+    msgtype = name of the message
+    senderid = the id of the sender
 
 This allows brokers to verify if a core exists on their local network by inspecting the recipient id. If it does, then the message is routed only there and does not get transferred to other brokers.
 
