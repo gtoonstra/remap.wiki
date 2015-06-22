@@ -20,7 +20,10 @@ Message topics have two different templates. One follows a specific naming conve
 
     [scope].[msgtype].[senderid] {data}
 
-    scope = either global, notlocal, local; global = all nodes, notlocal = all nodes except local, local = only local nodes.
+    scope = either global, notlocal, local; 
+    * global = all nodes
+    * notlocal = all nodes except local
+    * local = only local nodes
     msgtype = the name of the message
     senderid = self explanatory
     data = a dictionary of elements 
