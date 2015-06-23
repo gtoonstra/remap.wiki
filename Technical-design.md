@@ -1,18 +1,18 @@
 ##File system
 
-All files to mreasy appear local. If a file mount is actually a distributed file system, then mreasy has no knowledge of that. It is up to the dfs implementation to figure out replication and other issues.
+All files to remap appear local. If a file mount is actually a distributed file system, then remap is not aware of that. It is up to the dfs implementation to figure out replication and other issues.
 
-The suggested dfs (distributed file system) for mreasy is cephfs. 
+The suggested dfs (distributed file system) for remap is cephfs. 
 
-You are not obliged to use a dfs. You can just run mreasy on a local computer instead and use a local hard disk for datasets up to 500GB or so.
+You are not obliged to use a dfs. You can just run remap on a local computer instead and use a local hard disk for datasets up to 500GB or so.
 
-Alternatives for small clusters of 3-5 nodes or so are nfs, samba and such clients. Then you'd probably map /remote/data and /remote/im to separate nodes. (see bottom page: [Design](https://github.com/gtoonstra/mreasy/wiki/Design))
+Alternatives for small clusters of 3-5 nodes or so are nfs, samba and such clients. Then you'd probably map /remote/data and /remote/im to separate nodes. (see bottom page: [Design](https://github.com/gtoonstra/remap/wiki/Design))
 
 ##Messaging
 
-To get rid of complexities regarding starting nodes, daemons, etc., mreasy uses a pub/sub messaging system. The messaging layer used is "nanomsg". All messages are in json, which allows any future component to be added without compiling in specific libraries.
+To get rid of complexities regarding starting nodes, daemons, etc., remap uses a pub/sub messaging system. The messaging layer used is "nanomsg". All message data is in json with a string message prefix explained below. nanomsg and the use of basic strings allows any future components in different languages to be added without compiling in specific libraries.
 
-Messages are communicated in different scopes. So there is compartmentalization of where messages go. This is determined by the boundaries where the infrastructure manager places message brokers. All apps running mreasy connect to one broker and only one broker. Bonjour is used to advertise the location of the broker on a local network.
+Messages are communicated in different scopes. So there is compartmentalization of where messages go. This is determined by the boundaries where the infrastructure manager places message brokers. All apps running remap connect to one broker and only one broker. Bonjour is used to advertise the location of the broker on a local network.
 
 Brokers have a list of the senderid's of cores on their local network.
 
@@ -66,5 +66,3 @@ Nodes provide a local service to cores. They establish a 'pair' connection with 
 ##Cores
 
 Cores provide actual mapping or reduce work. They only connect to the node daemon and then connect with pub/sub to the broker identified by the node.
-
-
