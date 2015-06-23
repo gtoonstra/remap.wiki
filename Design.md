@@ -18,14 +18,9 @@ of the processing run. This number is based on the size of the network and the p
 Low priority tasks simply get less cores, high priority tasks get more cores. This means that mapper and
 reduce tasks are run in serial rather than parallel.
 
-A core is a daemon on a machine that can start/stop any mapper or reducer process. The core is connected
-to the network through a messaging bus architecture. A core runs on a node. The number of cores per node
-is dependent on the performance of the CPU and the hard drive. The node runs a daemon that controls the 
-core processes. It is a watchdog server and deals out "utility rates". The utility rate depends on the 
-current CPU and HD usage and cores request the utility rate from the node daemon. If a utility rate was
-just passed in, then the following utility rate request is reduced with a certain number, depending on
-the expected reduction of utility if the first request is granted (optimistic planning scheme). This means that
-a node with 32 idle cores won't get 32 processes to execute.
+A core is a daemon on a machine that can start/stop any mapper or reducer process. The core is connected to a node daemon, which in turn connects to a messaging bus architecture. This "relaying" mechanism is done to reduce the impact of many messages on the performance of core daemons, because this would multiply by the number of cores, even if it only discards messages.
+
+A core runs on a node. The number of cores per node is dependent on the performance of the CPU and the hard drive. The node runs a daemon that controls the core processes. It is a watchdog server and calculates the maximum utility a core can deliver. The utility rate depends on the current CPU and HD usage and the number of cores on a node. The node not only reports the current utility rate, it makes a calculation of the utility rate in x minutes, based on the core requests that the node has to process. So there's forward utility planning involved.
 
 The processing request flow is an iterative process; it lists the expected utility that 
 a core should have to participate and nodes respond when their current utility is better than the expected
