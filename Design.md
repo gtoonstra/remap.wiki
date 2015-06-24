@@ -1,4 +1,16 @@
-***File System***
+## General overview
+
+![flow diagram](https://raw.githubusercontent.com/gtoonstra/remap/master/images/flow.png)
+
+There are 2 distinct stages: **map** and **reduce**.
+
+Any number of 'map' processes can run in parallel as long as they perform work on a unique input file.
+
+A mapper creates one or more 'partitions' of the data (a partition set). Each partition is destined for a specific 'reducer' later in the workflow. It is also possible to create multiple **sets** of partitions, which means that multiple 'sets' of reducers will run later to process that output data.
+
+Any number of 'reduce' processes can run in parallel, as long as they perform work on a different partition. (There will never be more reduce processes than there are partitions available.)
+
+##File System
 
 MR requires a file system where nodes can read and write files. 
 CephFS is suggested as such a file system, because the use of cephfs can be transparent to the 
@@ -10,7 +22,7 @@ and should be kept on the local disk and not be distributed. Other files are con
 and should be kept on the entire network. Other files are data files that should be distributed
 as well.
 
-***Processing requests***
+##Processing requests
 
 The implementation is heavily decentralized. From the outside environment, an app initiator
 may send a "processing request" into the network, specifying the number of cores that need to be part
@@ -30,7 +42,7 @@ If the app initiator dies, currently running cores will simply continue.
 If the app initiator is terminated (Ctrl-C), the initiator sends out a request to stop cores that
 may be processing for that jobid.
 
-***The mapper***
+##The mapper
 
 One mapper is started for each file to be processed. The core daemon has received the following information:
 - the in file to be processed
@@ -46,7 +58,7 @@ The output of the mapper can be in any file format imaginable. The implementatio
 
 Key,value pairs destined for output by a partitioner are kept in memory as long as possible. When the memory size exceeds a specific configured value, the partitioner dumps the contents to disk and starts a new output file.
 
-***The reducer***
+##The reducer
 
 The reducer has up to as many input files as there are mappers. At this point it is guaranteed that one reducer will process the input files and that there are no keys in the data that should belong to a different reducer.
 
@@ -56,7 +68,7 @@ In this case, the same core process starts a workflow to deal with a reducer ins
 
 The reducer produces output files in the final output directory and it overwrites existing files for the partition set it is responsible for.
 
-***Core daemon responsibilities***
+##Core daemon responsibilities
 
 The core is responsible for maintaining the validity of the output files. A mapper process either succeeds when everything is confirmed processed in its entirety or it fails in its entirety. 
 
@@ -65,7 +77,7 @@ This heartbeat message contains a percentage of completeness.
 
 It is not necessary to include any output files, because the output file names can always be derived by other means.
 
-***Directory trees***
+##Directory trees
 
 jobid = a uuid to identify a specific job run.
 coreid = locally unique identifier for a core, unique per node.
@@ -81,7 +93,7 @@ coreid = locally unique identifier for a core, unique per node.
     /remote/cluster/blacklist = A file with blacklisted nodes.
     /local/tmp/<coreid>/whatever = Temporary local files for mappers or reducers, if needed
 
-***Files of interest***
+##Files of interest
 
     /remote/app/xxx/yyy/zzz/appconfig.json = Configuration file for the app.
 
@@ -93,7 +105,7 @@ coreid = locally unique identifier for a core, unique per node.
     /remote/job/<jobid>/consolidated-progress.json = Consolidated progress file.
     /remote/job/<jobid>/result = Result file for the job: INCOMPLETE, FAIL, OK
 
-***Starting a job***
+##Starting a job
 
 > ./app_initiator com.hooli.mrwordcount /remote/data/gutenberg/txt/ /remote/data/gutenberg/wordcounts/
 
@@ -103,7 +115,7 @@ cluster to continue processing without the initiator.
 The job can be stopped by terminating the initiator or by issuing a global 'kill <jobid>' command to which
 all cores should respond.
 
-***Mapper/reducer file templates***
+##Mapper/reducer file templates
 
 mapper input file: 
 
