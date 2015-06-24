@@ -15,35 +15,20 @@ as well.
 The implementation is heavily decentralized. From the outside environment, an app initiator
 may send a "processing request" into the network, specifying the number of cores that need to be part
 of the processing run. This number is based on the size of the network and the processing priority.
-Low priority tasks simply get less cores, high priority tasks get more cores. This means that mapper and
-reduce tasks are run in serial rather than parallel.
+Low priority tasks simply get less cores, high priority tasks get more cores. So lower priority processes run in a more serial fashion vs. more parallellism for high priority tasks.
 
-A core is a daemon on a machine that can start/stop any mapper or reducer process. The core is connected to a node daemon, which in turn connects to a messaging bus architecture. This "relaying" mechanism is done to reduce the impact of many messages on the performance of core daemons, because this would multiply by the number of cores, even if it only discards messages.
+A core is a temporary process on a machine that hosts a mapper or reducer process. The core is connected to a node daemon, which in turn connects to a messaging pub/sub architecture. This "relaying" mechanism helps to improve performance a bit and it makes more sense functionally. 
 
-A core runs on a node. The number of cores per node is dependent on the performance of the CPU and the hard drive. The node runs a daemon that controls the core processes. It is a watchdog server and calculates the maximum utility a core can deliver. The utility rate depends on the current CPU and HD usage and the number of cores on a node. The node not only reports the current utility rate, it makes a calculation of the utility rate in x minutes, based on the core requests that the node has to process. So there's forward utility planning involved.
-
-The processing request flow is an iterative process; it lists the expected utility that 
-a core should have to participate and nodes respond when their current utility is better than the expected
-utility. The app initiator receives the set of responders and deals out roles to the cores for 
-the mapping and reduction stages. 
-
-If the number of cores has not yet been reached, the initiator reduces the expected utility rate by 10 and
-runs again. Cores that have not yet answered and which now classify respond to the request at this time,
-growing the set of cores for the app initiator until the number of cores has been reached. This is iteratively
-done until the number is reached or 0 utility is reached. In the latter case the MR process starts with the
-number of cores that are present.
+A core runs on a node. The number of cores that can be run per node is the number of cores in the CPU - 1. 1 core is always kept free for the node daemon itself and other OS work.
 
 If there are no cores to initiate the app, the initiator prints an error.
 
-If a node has 4 cores, then 3 cores can be instantiated to do actual work. 1 cpu cure is utilized for os work 
-and the core daemon communicating with the network and the comms with the core child processes. 
-
 The output directory where processed files are to be located may not already exist.
 
-If the app initiator dies, the cores stop processing after 5 * heartbeats without confirmation.
+If the app initiator dies, currently running cores will simply continue.
 
-If the app initiator is terminated (ctrl-C), the initiator sends out a spawned request to kill cores that
-may be processing.
+If the app initiator is terminated (Ctrl-C), the initiator sends out a request to stop cores that
+may be processing for that jobid.
 
 ***The mapper***
 
@@ -53,15 +38,13 @@ One mapper is started for each file to be processed. The core daemon has receive
 - the number of reducers per collection.
 
 The core instantiates the file reader, passing the name of the input file. The input file reader is then
-ready to produce k,v pairs. As soon as the core is ready, it calls "process" to process the next 100 records.
+ready to produce k,v pairs. Progress is measured by "file size" and the file input reader needs to keep track of that in a sensible way. At a minimum, progress is reported every percentage of processing for a mapping process. The core must at least provide a status report every 5 seconds. If the core does not issue a status report after 12 seconds, it is terminated by the node process.
 
-The core also instantiates formatter plugin objects for each reducer set and number of reducers, so one formatter plugin object per output file. 
-
-The mapper reader plugin actually reads the file. No attempt is made by the core to read or understand the file format. This reader 'yields' the results for each object in a key/value set to the core. The core passes the k,v set to the mapper plugin along with a dictionary of formatters. The mapper plugin maps the object into new kx,vx objects and calls its specific formatter for each type, as many times as needed ( or 0 ).
-
-The core creates a new instance of the formatter for each output file. So the formatter must implement "init" to initialize the output file. The core passes in the filename. After every 50 mapping operations and if a new operation is about to take place, the core verifies file size on disk and creates a new instance of the formatter plugin if the file size is exceeded, telling the old formatter to close the file prior to being disposed.
+The core also instantiates formatter plugin objects for the output partitioning sets and a formatter plugin for the final file that the reducer produces.
 
 The output of the mapper can be in any file format imaginable. The implementation for working with those file types is at the discretion of the mapper process, but obviously the reducer must be able to work with that filetype as well ( to read it ). 
+
+Key,value pairs destined for output by a partitioner are kept in memory as long as possible. When the memory size exceeds a specific configured value, the partitioner dumps the contents to disk and starts a new output file.
 
 ***The reducer***
 
@@ -71,7 +54,7 @@ Prior to starting the reducer, the core sorts the input files.
 
 In this case, the same core process starts a workflow to deal with a reducer instead. It uses the same process to create an input file reader object, passing in the filename to open. It is single-threaded, so the core opens one input file at a time. 
 
-The reducer produces output files in the final output directory. It overwrites existing files.
+The reducer produces output files in the final output directory and it overwrites existing files for the partition set it is responsible for.
 
 ***Core daemon responsibilities***
 
