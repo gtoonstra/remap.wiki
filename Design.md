@@ -151,3 +151,30 @@ reducer output file(s):
     /remote/data/<hierarchy>/wordcounts/default/reducer-0000-part-00001
     /remote/data/<hierarchy>/wordcounts/default/reducer-0001-part-00000
     /remote/data/<hierarchy>/wordcounts/byage/reducer-0001-part-00000
+
+##Reliability
+
+Networks are not 100% reliable, node hardware can fail, node's tcp traffic can overflow, tasks are getting reprioritized, all issues that create conditions in which states or processing runs can get stuck.
+
+Remap doesn't count on tasks to actually finish, it doesn't even count on tasks getting started. The only thing that remap counts on is feedback when something has actually happened. So the only guarantee that an app must provide is to correctly report correct function. It may communicate about a failure.
+
+_"What can an app do if there's a failure?"_
+
+From the outside world, if a process says something failed, it's very unlikely that some other external entity can fix that condition (unless it's a human). In this case, the system runs highly automated.
+
+So in remap, nodes and cores are expected to fail at some point. Failure detection **never** happens by a failed node or core issuing an 'oops' message. Failure detection **only** ever happens by a monitor (here, initiator) that is waiting for a success message that never arrives. Nodes and cores may signal that a failure occurred though, which can shorten the amount of time of total processing.
+
+The monitor can then retry the same task elsewhere. The monitor must keep track which parts (input files?) failed, so that it doesn't retry forever.
+
+Cores are the final units that do actual work. Cores can fail. So from the perspective of remap, the lifetime of a core is very simple. This can be exemplified by the following possible flows:
+
+1. core created -> gets an id -> requests work -> ... (silence)... -> core kills itself
+2. core created -> requests id -> ... (silence) ... -> core kills itself
+3. core created -> gets an id -> gets work -> gets stuck, doesn't send status updates -> node kills core
+4. core created -> gets an id -> gets work -> processes work and sends status -> finishes work -> kills itself
+5. core created -> gets an id -> gets work -> processes work -> gets killed because it's reassigned other work with a higher priority (free up resource @ node).
+
+In all cases, the monitor knows where work was dispatched. If it doesn't receive a status update for that unit of work, it will redispatch the work elsewhere. If that is rejected (because work changed), eventually the pool of workers that the monitor has available shrinks, which in effect reduces the parallellism of the job.
+
+
+
