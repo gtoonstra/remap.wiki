@@ -93,14 +93,14 @@ coreid = locally unique identifier for a core, unique per node.
     /remote/job/<jobid>/app = App files are copied here, so that it is known which version of the app was used for the job
     /remote/app/xxx/yyy/zzz = directory to files for a particular application
     /remote/data/xxx/yyy/zzz = data directory with custom hierarchy, user specific, input or output
-    /remote/im/<jobid>/reducer-0000 = Intermediate files destined for reducer-0000
-    /remote/im/<jobid>/reducer-0001 = Intermediate files destined for reducer-0001, etc...
+    /remote/job/<jobid>/part/xxx = Intermediate files destined for reducer xxx
+    /remote/job/<jobid>/part/yyy = Intermediate files destined for reducer yyy, etc...
     /remote/cluster/blacklist = A file with blacklisted nodes.
     /local/tmp/<coreid>/whatever = Temporary local files for mappers or reducers, if needed
 
 ***Files of interest***
 
-    /remote/app/xxx/yyy/zzz/app.json = Configuration file for the app.
+    /remote/app/xxx/yyy/zzz/appconfig.json = Configuration file for the app.
 
     /remote/job/<jobid>/app.log = Global log file that indicates general progress for the run. Written to by the app initiator only.
     /remote/job/<jobid>/jobconfig.json = File indicating how the network resolved nodes/cores to process the application. Explains the config of the job.
