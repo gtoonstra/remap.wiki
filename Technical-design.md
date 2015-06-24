@@ -66,3 +66,9 @@ Nodes provide a local service to cores. They establish a 'pair' connection with 
 ##Cores
 
 Cores provide actual mapping or reduce work. They only connect to the node daemon and then connect with pub/sub to the broker identified by the node.
+
+##Example in code
+
+Here is a MapReduce algorithm in python, written without any distributed infrastructure, that demonstrates what remap is trying to achieve at a larger scale:
+
+[https://github.com/gtoonstra/remap/blob/master/dev/basic_elements.py](https://github.com/gtoonstra/remap/blob/master/dev/basic_elements.py)
