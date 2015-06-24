@@ -55,7 +55,7 @@ Find a directory where you want to create your remap directory in, then:
     > cd remap
     > ls
 
-Let's call this directory **remap_git_dir** as a reference.
+Let's call this directory _remap_git_dir_ as a future reference.
 
 ##Quick test run
 
@@ -71,7 +71,7 @@ _This script is indeed only compatible with python3.4, other versions won't work
 
 The script asks you for another location where you can set up this sample directory tree. Of course, the root of that new directory must be writable by the user. Type a directory of your choice, hit enter, confirm with 'y' and the system will be set up for you.
 
-Let's call this **remap_data_dir**
+Let's call this _remap_data_dir_
 
 **Start 2 daemons**
 
@@ -110,6 +110,8 @@ Of course, it is important to verify results:
 
     > cd <remap_data_dir>
     > cd data
+    > ls
+    > ./run_wordcount.sh
 
 The main data dir contains the files used for the processing runs. They're referred to by the test scripts as an input file.
 
