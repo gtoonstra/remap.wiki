@@ -69,6 +69,10 @@ Cores provide actual mapping or reduce work. They only connect to the node daemo
 
 ##Example in code
 
-Here is a MapReduce algorithm in python, written without any distributed infrastructure, that demonstrates what remap is trying to achieve at a larger scale:
+This is a standalone MapReduce algorithm in python, written without any distributed infrastructure, that demonstrates what remap is trying to achieve at a larger scale:
 
 [https://github.com/gtoonstra/remap/blob/master/dev/basic_elements.py](https://github.com/gtoonstra/remap/blob/master/dev/basic_elements.py)
+
+This code eventually reduces to something like this, for simple text files. More complex file formats of course inflate the code:
+
+https://github.com/gtoonstra/remap/blob/master/examples/wordcount/wordcount.py
