@@ -6,10 +6,6 @@ The design is located here: [Design](https://github.com/gtoonstra/mreasy/wiki/De
 
 More design of a more [technical nature](https://github.com/gtoonstra/remap/wiki/Technical-design)
 
-Here is a MapReduce algorithm in python, written without any distributed infrastructure, that demonstrates what remap is trying to achieve at a larger scale:
-
-[https://github.com/gtoonstra/remap/blob/master/dev/basic_elements.py](https://github.com/gtoonstra/remap/blob/master/dev/basic_elements.py)
-
 ---
 
 ##Install dependencies
