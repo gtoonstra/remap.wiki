@@ -61,7 +61,7 @@ Let's call this directory **remap_git_dir** as a reference.
 
 A quick test run can be done in 3 steps:
 
-1. **remap** uses a specific directory layout (see design) where files are kept. There's a script available that sets up this environment to save you the trouble and time.
+- **remap** uses a specific directory layout (see design) where files are kept. There's a script available that sets up this environment to save you the trouble and time.
 
 From within the "remap" directory you ended up in the previous step, the root git directory:
 
@@ -73,7 +73,7 @@ The script asks you for another location where you can set up this sample direct
 
 Let's call this **remap_data_dir**
 
-2. Start 2 daemons:
+- Start 2 daemons:
 
 Start two shells and go into the remap git directory. Then in each shell, start a different daemon process.
 
@@ -93,7 +93,7 @@ Second shell:
 
 We're now ready to run the first test.
 
-3. Start an app on remap:
+- Start an app on remap:
 
 From the environment you created in step 1, start a shell. Then go into the 'test' directory:
 
@@ -104,7 +104,7 @@ Keep the console with the "node_daemon" visible, it will show the log messages.
 
 Run any of the test files in there. The node daemon shows how it receives the request to run an app, it creates a 'processing core' for each map or reduce action and processes the run.
 
-4. Verification
+- Verification
 
 Of course, it is important to verify results:
 
