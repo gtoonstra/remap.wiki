@@ -39,7 +39,7 @@ Then install the following python packages:
     > sudo apt-get install python3-pip
     > sudo python3.4 -m pip install nanomsg
     > cd /tmp
-    > git clone git@github.com:depl0y/pybonjour-python3.git
+    > git clone https://github.com/depl0y/pybonjour-python3.git
     > cd pybonjour-python3
     > sudo python3.4 setup.py install
 
@@ -60,6 +60,8 @@ To get the other packages, download latest version of nanomsg from here:
 
 [http://nanomsg.org/download.html](http://nanomsg.org/download.html)
 
+    > mkdir ~/build
+    > cd ~/build
     > mkdir nanomsg
     > cd nanomsg
     > tar -zxvf ~/Downloads/nanomsg-0.5-beta.tar.gz
@@ -67,6 +69,16 @@ To get the other packages, download latest version of nanomsg from here:
     > ./configure
     > make
     > sudo make install
+
+Then install some python packages:
+
+    > unset PYTHONPATH
+    > pip3.4 install --upgrade pip
+    > pip3.4 install nanomsg
+    > cd ~/build
+    > git clone https://github.com/depl0y/pybonjour-python3.git
+    > cd pybonjour-python3
+    > python3.4 setup.py install
 
 ---
 
