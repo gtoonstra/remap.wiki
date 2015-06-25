@@ -20,14 +20,14 @@ This is all pure python code, so you should be able to run on windows, mac osx o
 On linux and windows, you need to have avahi or bonjour-equivalent things installed, on osx this
 just works.
 
-The following works on Ubuntu 14.10:
+**Ubuntu 14.10**
 
     > sudo apt-get install libnanomsg0 python3.4
 
-If nanomsg is not available (14.04?, windows?, osx?), try:
+If nanomsg is not available (14.04?), try:
 
     > cd /tmp
-    > git clone git@github.com:nanomsg/nanomsg.git
+    > git clone https://github.com/nanomsg/nanomsg.git
     > cd nanomsg
     > ./autogen.sh
     > ./configure
@@ -44,6 +44,31 @@ Then install the following python packages:
     > sudo python3.4 setup.py install
 
 Now your machine is ready to run the remap code.
+
+**OSX**
+
+Download a package of python3.4 from the python website. This gets installed into its own environment, because osx ships with python2.7.
+
+[https://www.python.org/downloads/](https://www.python.org/downloads/)
+
+Install the .pkg file. You should now be able to run python in a shell if you make some changes:
+
+    > unset PYTHONPATH
+    > ./python3.4
+
+To get the other packages, download latest version of nanomsg from here:
+
+[http://nanomsg.org/download.html](http://nanomsg.org/download.html)
+
+    > mkdir nanomsg
+    > cd nanomsg
+    > tar -zxvf ~/Downloads/nanomsg-0.5-beta.tar.gz
+    > cd nanomsg-0.5
+    > ./configure
+    > make
+    > sudo make install
+
+---
 
 Find a directory where you want to create your remap directory in, then:
 
