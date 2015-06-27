@@ -132,22 +132,22 @@ reducer-id = the id of a specific reducer
 mapper-id = this mapper id
 part-id = files created at boundaries of 64MB filesize. 
 
-    /remote/im/<jobid>/<purpose>/<reducer-id>/mapper-<mapperid>-part-<partid>
-    /remote/im/<jobid>/default/reducer-0000/mapper-0000-part-00000
-    /remote/im/<jobid>/default/reducer-0001/mapper-0000-part-00000
-    /remote/im/<jobid>/default/reducer-0001/mapper-0000-part-00001
-    /remote/im/<jobid>/default/reducer-0002/mapper-0000-part-00000
-    /remote/im/<jobid>/default/reducer-0000/mapper-0000-part-00001
-    /remote/im/<jobid>/byage/reducer-0001/mapper-0000-part-00000
-    /remote/im/<jobid>/byage/reducer-0002/mapper-0000-part-00000
+    /remote/job/<jobid>/<purpose>/<reducer-id>/mapper-<mapperid>-part-<partid>
+    /remote/job/<jobid>/default/reducer-0000/mapper-0000-part-00000
+    /remote/job/<jobid>/default/reducer-0001/mapper-0000-part-00000
+    /remote/job/<jobid>/default/reducer-0001/mapper-0000-part-00001
+    /remote/job/<jobid>/default/reducer-0002/mapper-0000-part-00000
+    /remote/job/<jobid>/default/reducer-0000/mapper-0000-part-00001
+    /remote/job/<jobid>/byage/reducer-0001/mapper-0000-part-00000
+    /remote/job/<jobid>/byage/reducer-0002/mapper-0000-part-00000
 
 reducer input file(s):
 
-    /remote/im/<jobid>/<reducer-id>/*
-    /remote/im/<jobid>/default/reducer-0001/mapper-0000-part-00000
-    /remote/im/<jobid>/default/reducer-0001/mapper-0000-part-00001
-    /remote/im/<jobid>/default/reducer-0001/mapper-0001-part-00000
-    /remote/im/<jobid>/default/reducer-0001/mapper-0003-part-00003
+    /remote/job/<jobid>/<reducer-id>/*
+    /remote/job/<jobid>/default/reducer-0001/mapper-0000-part-00000
+    /remote/job/<jobid>/default/reducer-0001/mapper-0000-part-00001
+    /remote/job/<jobid>/default/reducer-0001/mapper-0001-part-00000
+    /remote/job/<jobid>/default/reducer-0001/mapper-0003-part-00003
 
 reducer output file(s):
 
