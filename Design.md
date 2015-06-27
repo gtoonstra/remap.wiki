@@ -111,13 +111,7 @@ coreid = locally unique identifier for a core, unique per node.
 
 ##Starting a job
 
-> ./app_initiator com.hooli.mrwordcount /remote/data/gutenberg/txt/ /remote/data/gutenberg/wordcounts/
-
-The initiator must keep running on the console by default. You can add the "-ignore_me" flag to allow the 
-cluster to continue processing without the initiator. 
-
-The job can be stopped by terminating the initiator or by issuing a global 'kill <jobid>' command to which
-all cores should respond.
+The initiator can start a job. The initiator has an HTTP REST interface:
 
 ##Mapper/reducer file templates
 
@@ -180,5 +174,17 @@ Cores are the final units that do actual work. Cores can fail. So from the persp
 
 In all cases, the monitor knows where work was dispatched. If it doesn't receive a status update for that unit of work, it will redispatch the work elsewhere. If that is rejected (because work changed), eventually the pool of workers that the monitor has available shrinks, which in effect reduces the parallellism of the job.
 
+##Keeping track of work
 
+The monitor/initiator keeps track of the work. This is how it works:
 
+1. The initiator figures out how many files there are in the input directory. Each input file is mapped to a mapper.
+2. This returns a list of mapper jobs to execute. Each job item is a filename and a number of attempts.
+3. The initiator figures out how many nodes and cores are available by broadcasting on the network. This gets updated through the message bus.
+4. 5 seconds later, the initiator distributes the mapper jobs over the available nodes and cores. The "parallellism" index can be used to reduce the number of nodes committed.
+5. The jobs that can actually be run are created in an 'execution plan'. 
+6. The execution plan has timestamps for when the job started, when it got updated (status message) and what the expected finish time is.
+7. Every 15 seconds, the initiator checks the progress of jobs that were committed. If any job is not updated sufficiently, it gets removed from the currently executing job list and is assumed dead. The mapperjob item is updated with a +1 attempt.
+8. When a job completes, the work item is removed from the mapperjobs list and the job item is removed from the currently in progress job list. Since a core now probably became available, the system replans a new work item for that core.
+9. When a mapper job item was attempted 5 times, it is no longer allocated to a core and moves to an "failed" list. The rest of the work continues.
+10. At the end, the system lists the statistics.
