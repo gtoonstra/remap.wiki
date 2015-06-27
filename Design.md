@@ -1,5 +1,7 @@
 ## General overview
 
+Remap isn't technically only map/reduce, but since the object is quite known by now, it helps to demonstrate how it fits into the general framework. Here's how map-reduce works:
+
 ![flow diagram](https://raw.githubusercontent.com/gtoonstra/remap/master/images/flow.png)
 
 There are 2 distinct stages: **map** and **reduce**.
