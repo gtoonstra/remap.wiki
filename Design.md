@@ -1,6 +1,6 @@
 ## General overview
 
-Remap isn't technically only map/reduce, but since the object is quite known by now, it helps to demonstrate how it fits into the general framework. Here's how map-reduce works:
+Remap isn't technically only map/reduce, because you can load any kind of module that performs work into remap, but since the map-reduce technology is quite well known by now and people are familiar with projects like Hadoop, it helps to demonstrate how remap approaches the map-reduce architecture. This is what map-reduce is:
 
 ![flow diagram](https://raw.githubusercontent.com/gtoonstra/remap/master/images/flow.png)
 
