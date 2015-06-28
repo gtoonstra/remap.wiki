@@ -58,35 +58,34 @@ For both map and reduce functions, the 'key' **must** be immutable and hashable.
 
 **Input:** Simple text files
 
-`..... etc...
-
-It is the devout desire of this translator to hasten the day when the
-story of Beowulf shall be as familiar to English-speaking peoples as that
-of the Iliad. Beowulf is our first great epic. It is an epitomized history
-of the life of the Teutonic races. It brings vividly before us our
-forefathers of pre-Alfredian eras, in their love of war, of sea, and of
-adventure. 
-
-..... etc...
-`
+    ..... etc...
+    
+    It is the devout desire of this translator to hasten the day when the
+    story of Beowulf shall be as familiar to English-speaking peoples as that
+    of the Iliad. Beowulf is our first great epic. It is an epitomized history
+    of the life of the Teutonic races. It brings vividly before us our
+    forefathers of pre-Alfredian eras, in their love of war, of sea, and of
+    adventure. 
+    
+    ..... etc...
 
 **Output:** a fully sorted list of words across all partitions and their frequency, partitioned into one file per partition.
 
-`bureau,1
-burglar's,2
-burglars,1
-burgundy,5
-burial,1
-burial-barrow,1
-burial-place,1
-buried,20
-burla,5
-burlaba,1
-burlada,1
-burlado,2
-burlados,1
-burlar,1
-`
+    bureau,1
+    burglar's,2
+    burglars,1
+    burgundy,5
+    burial,1
+    burial-barrow,1
+    burial-place,1
+    buried,20
+    burla,5
+    burlaba,1
+    burlada,1
+    burlado,2
+    burlados,1
+    burlar,1
+    
 
 ##Collation
 
@@ -100,58 +99,62 @@ Notice here:
 * the mapper is almost the same as in wordcount, but in this case it does emit the key as the value
 * the reducer uses the same combiner
 
-`import remap
+    import remap
+    
+    # --- create file i/o objects to be used ----
+    def create_mapper_reader( filename ):
+        return remap.HTMLFileReader( filename )
+    
+    def create_mapper_partitioner( outputdir, partition, mapperid ):
+        return remap.TextPartitioner( outputdir, partition, mapperid, combiner=list_combiner )
+    
+    .....
+    
+    def list_combiner( l ):
+        return list(set(l))
+    
+    def map( key, value ):
+        remove = ".,?:;!\""
+        trans = str.maketrans(remove, ' ' * len(remove))
+    
+        words = value.translate( trans ).split()
+        for word in words:
+            # remove comma's, they create issues for our file format
+            word = word.lower()
+            if word[0] in 'abcde':
+                yield 'a2e', word, key
+            elif word[0] in 'fghijklmn':
+                yield 'f2n', word, key
+            elif word[0] in 'opqrs':
+                yield 'o2s', word, key
+            elif word[0] in 'tuvwxyz':
+                yield 't2z', word, key
+            else:
+                yield '_default', word, key
+    
+    # The reduce operation sums all the values in the sequence and outputs.
+    def reduce( key, list_of_values ):
+        yield (key, list_combiner(list_of_values))
+    
 
-# --- create file i/o objects to be used ----
-def create_mapper_reader( filename ):
-    return remap.HTMLFileReader( filename )
-
-def create_mapper_partitioner( outputdir, partition, mapperid ):
-    return remap.TextPartitioner( outputdir, partition, mapperid, combiner=list_combiner )
-
-.....
-
-def list_combiner( l ):
-    return list(set(l))
-
-def map( key, value ):
-    remove = ".,?:;!\""
-    trans = str.maketrans(remove, ' ' * len(remove))
-
-    words = value.translate( trans ).split()
-    for word in words:
-        # remove comma's, they create issues for our file format
-        word = word.lower()
-        if word[0] in 'abcde':
-            yield 'a2e', word, key
-        elif word[0] in 'fghijklmn':
-            yield 'f2n', word, key
-        elif word[0] in 'opqrs':
-            yield 'o2s', word, key
-        elif word[0] in 'tuvwxyz':
-            yield 't2z', word, key
-        else:
-            yield '_default', word, key
-
-# The reduce operation sums all the values in the sequence and outputs.
-def reduce( key, list_of_values ):
-    yield (key, list_combiner(list_of_values))
-`
 **Input:** HTML files
 
-`<html><head><title>agasgasg</title></head>
-<body>
- <div class="section" id="module-xml.etree.ElementTree">
-<span id="xml-etree-elementtree-the-elementtree-xml-api"></span><h1>19.7. <a class="reference internal" href="#module-xml.etree.ElementTree" title="xml.etree.ElementTree: Implementation of the ElementTree API."><tt class="xref py py-mod docutils literal"><span class="pre">xml.etree.ElementTree</span></tt></a> — The ElementTree XML API<a class="headerlink" href="#module-xml.etree.ElementTree" title="Permalink to this headline">¶</a></h1>
-<div class="versionadded">
-<p><span class="versionmodified">New in version 2.5.</span></p>
-</div>
-</body></html>
-`
+    <html><head><title>agasgasg</title></head>
+    <body>
+     <div class="section" id="module-xml.etree.ElementTree">
+    <span id="xml-etree-elementtree-the-elementtree-xml-api"></span><h1>19.7. 
+    <a class="reference internal" href="#module-xml.etree.ElementTree" title="xml.etree.ElementTree: Implementation of the ElementTree API.">
+    <tt class="xref py py-mod docutils literal"><span class="pre">xml.etree.ElementTree</span></tt>
+    </a> — The ElementTree XML API
+    <a class="headerlink" href="#module-xml.etree.ElementTree" title="Permalink to this headline">
+    </a></h1>
+    <div class="versionadded">
+    <p><span class="versionmodified">New in version 2.5.</span></p>
+    </div>
+    </body></html>
 
 **Output:** a fully sorted list (per word 'key') with a document id as the value.
 
-`fredrik,['/home/gt/remap/data/html/elemtree.html']
-from,['/home/gt/remap/data/html/elemtree.html', '/home/gt/remap/data/html/remap-design.html']
-full,['/home/gt/remap/data/html/elemtree.html']
-`
+    fredrik,['/home/gt/remap/data/html/elemtree.html']
+    from,['/home/gt/remap/data/html/elemtree.html', '/home/gt/remap/data/html/remap-design.html']
+    full,['/home/gt/remap/data/html/elemtree.html']
