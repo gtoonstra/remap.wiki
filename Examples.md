@@ -1,0 +1,158 @@
+The **remap** project contains some examples of source code in the **examples** directory. They demonstrate different functions of the platform.
+
+## Wordcount
+
+Word count is the obligatory, minimal function of a map/reduce platform. It reads in a couple of files line by line, splits phrases into words and 'emits' a single tuple of the combination of the word plus a "1".
+
+The example implementation has some opportunities for performance improvements, for example by using a combiner, but this was left out to demonstrate the bare bones minimum that a certain project should have.
+
+When an implementation is started, it loads the main module file (configured in appconfig.json in the same directory). This module is responsible for creating the necessary objects for reading and writing files and how the pipeline gets configured. The objects returned get used in the algorithm implementation automatically and the module then gets called for the 'map' or 'reduce' algorithm as required.
+
+The 'remap' module in 'src/core' contains a couple of commonly used readers and writers. Obviously, you can create your own readers and writers in the module code itself, or do this in a separate module on the side. 
+
+Contrary to the Hadoop map reduce, the map function in **remap** does partitioning inline, so the algorithm for that is part of the map code. 
+
+For both map and reduce functions, the 'key' **must** be immutable and hashable. The value can contain theoretically anything. It's just that in this wordcount example, the elements are usually strings. It depends on the implementation of the partitioners, writers and readers what the kind of value objects are that you move around.
+
+`import remap
+
+# --- create file i/o objects to be used ----
+def create_mapper_reader( filename ):
+    return remap.TextFileReader( filename )
+
+def create_mapper_partitioner( outputdir, partition, mapperid ):
+    return remap.TextPartitioner( outputdir, partition, mapperid )
+
+def create_reducer_reader( inputdir ):
+    return remap.TextPartFileReader( inputdir )
+
+def create_reducer_writer( outputdir, partition ):
+    return remap.TextReduceWriter( outputdir, partition )
+
+# ---- map and reduce implementations ----
+
+# map just creates one record of the word and a '1' to count it,
+# it also directs the mapped value to a specific partition
+def map( key, value ):
+    remove = ".,?:;!\""
+    trans = str.maketrans(remove, ' ' * len(remove))
+
+    words = value.translate( trans ).split()
+    for word in words:
+        # remove comma's, they create issues for our file format
+        word = word.lower()
+        if word[0] in 'abcde':
+            yield 'a2e', word, 1
+        elif word[0] in 'fghijklmn':
+            yield 'f2n', word, 1
+        elif word[0] in 'opqrs':
+            yield 'o2s', word, 1
+        elif word[0] in 'tuvwxyz':
+            yield 't2z', word, 1
+        else:
+            yield '_default', word, 1
+
+# The reduce operation sums all the values in the sequence and outputs.
+def reduce( key, list_of_values ):
+    yield (key, str(sum(list_of_values)))
+`
+
+**Input:** Simple text files
+
+`..... etc...
+
+It is the devout desire of this translator to hasten the day when the
+story of Beowulf shall be as familiar to English-speaking peoples as that
+of the Iliad. Beowulf is our first great epic. It is an epitomized history
+of the life of the Teutonic races. It brings vividly before us our
+forefathers of pre-Alfredian eras, in their love of war, of sea, and of
+adventure. 
+
+..... etc...
+`
+
+**Output:** a fully sorted list of words across all partitions and their frequency, partitioned into one file per partition.
+
+`bureau,1
+burglar's,2
+burglars,1
+burgundy,5
+burial,1
+burial-barrow,1
+burial-place,1
+buried,20
+burla,5
+burlaba,1
+burlada,1
+burlado,2
+burlados,1
+burlar,1
+`
+
+##Collation
+
+Collation is the typical "page indexing" problem or the 'inverted index' implementation. For a large number of HTML files, each file (file-id) contains a bag of words, so there's a collection of key,value pairs with key as the file-id and value a word in the document.
+
+In the inverted index, you now want to invert this, such that one word contains a list of file-ids. The collation can help in this. It reads a couple of HTML files, then produces new key,value pairs.
+
+Notice here: 
+* It uses a different reader for the mapper function, which processes HTML documents
+* the mapper partitioner uses a combiner, which reduces all occurrences of the same value per key to one
+* the mapper is almost the same as in wordcount, but in this case it does emit the key as the value
+* the reducer uses the same combiner
+
+`import remap
+
+# --- create file i/o objects to be used ----
+def create_mapper_reader( filename ):
+    return remap.HTMLFileReader( filename )
+
+def create_mapper_partitioner( outputdir, partition, mapperid ):
+    return remap.TextPartitioner( outputdir, partition, mapperid, combiner=list_combiner )
+
+.....
+
+def list_combiner( l ):
+    return list(set(l))
+
+def map( key, value ):
+    remove = ".,?:;!\""
+    trans = str.maketrans(remove, ' ' * len(remove))
+
+    words = value.translate( trans ).split()
+    for word in words:
+        # remove comma's, they create issues for our file format
+        word = word.lower()
+        if word[0] in 'abcde':
+            yield 'a2e', word, key
+        elif word[0] in 'fghijklmn':
+            yield 'f2n', word, key
+        elif word[0] in 'opqrs':
+            yield 'o2s', word, key
+        elif word[0] in 'tuvwxyz':
+            yield 't2z', word, key
+        else:
+            yield '_default', word, key
+
+# The reduce operation sums all the values in the sequence and outputs.
+def reduce( key, list_of_values ):
+    yield (key, list_combiner(list_of_values))
+`
+**Input:** HTML files
+
+`<html><head><title>agasgasg</title></head>
+<body>
+ <div class="section" id="module-xml.etree.ElementTree">
+<span id="xml-etree-elementtree-the-elementtree-xml-api"></span><h1>19.7. <a class="reference internal" href="#module-xml.etree.ElementTree" title="xml.etree.ElementTree: Implementation of the ElementTree API."><tt class="xref py py-mod docutils literal"><span class="pre">xml.etree.ElementTree</span></tt></a> — The ElementTree XML API<a class="headerlink" href="#module-xml.etree.ElementTree" title="Permalink to this headline">¶</a></h1>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 2.5.</span></p>
+</div>
+</body></html>
+`
+
+**Output:** a fully sorted list (per word 'key') with a document id as the value.
+
+`fredrik,['/home/gt/remap/data/html/elemtree.html']
+from,['/home/gt/remap/data/html/elemtree.html', '/home/gt/remap/data/html/remap-design.html']
+full,['/home/gt/remap/data/html/elemtree.html']
+`
