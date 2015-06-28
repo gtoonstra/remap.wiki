@@ -99,6 +99,8 @@ Notice here:
 * the mapper is almost the same as in wordcount, but in this case it does emit the key as the value
 * the reducer uses the same combiner
 
+Code:
+
     import remap
     
     # --- create file i/o objects to be used ----
