@@ -160,3 +160,51 @@ Code:
     fredrik,['/home/gt/remap/data/html/elemtree.html']
     from,['/home/gt/remap/data/html/elemtree.html', '/home/gt/remap/data/html/remap-design.html']
     full,['/home/gt/remap/data/html/elemtree.html']
+
+##Secondary sort
+
+Map/Reduce works very well if you have a single key to sort the values with. Sometimes however, it's necessary to sort the data to a combinatorial key, which is called 'secondary sort'. You can define your own comparison functions to achieve this. 
+
+This example reads in a CSV file of values and sorts the output by key. A sorting task typically only requires a 'mapper' stage. The sort key here is the third column.
+
+    
+    import remap
+    from operator import itemgetter
+    
+    # --- create file i/o objects to be used ----
+    def create_mapper_reader( filename ):
+        return remap.TextFileReader( filename )
+    
+    def create_mapper_partitioner( outputdir, partition, mapperid ):
+        return remap.TextPartitioner( outputdir, partition, mapperid, combiner=None, customkey=itemgetter(3) )
+    
+    ...etc...
+    
+    # ---- map and reduce implementations ----
+    def map( key, value ):
+        words = value.split(',')
+        part = words[2].replace(" ", "_")
+        yield part, tuple(words), ""
+    
+    def reduce( key, value ):
+        yield (key, value)
+    
+
+**Input:** A CSV file with insurance information
+
+    352792,FL,CLAY COUNTY,0,366285.62,0,0,366285.62,507164.19,0,0,0,0,30.08012,-81.718452,Residential,Masonry,1
+    717603,FL,CLAY COUNTY,0,22512.61,0,0,22512.61,28637.17,0,0,0,0,30.08012,-81.718452,Residential,Wood,1
+    937659,FL,SUWANNEE COUNTY,0,9246.6,0,9246.6,9246.6,10880.22,0,0,0,0,29.959805,-82.926659,Residential,Wood,3
+    294022,FL,SUWANNEE COUNTY,0,96164.64,0,0,96164.64,69357.78,0,0,0,0,29.959805,-82.926659,Residential,Wood,3
+    410500,FL,SUWANNEE COUNTY,0,11095.92,0,0,11095.92,12737.89,0,0,0,0,29.959805,-82.926659,Residential,Wood,3
+
+**Output:** A file of tuples, partitioned by county, sorted by the third column
+
+    ('985128', 'FL', 'CLAY COUNTY', '0', '128341.04', '0', '0', '128341.04', '135476.81', '0', '0', '0', '0', '30.175193', '-81.697738', 'Residential', 'Wood', '4\n'),[""]
+    ('644183', 'FL', 'CLAY COUNTY', '0', '28869.12', '0', '0', '28869.12', '34013.3', '0', '0', '0', '0', '30.160364', '-81.864807', 'Residential', 'Wood', '1\n'),[""]
+    ('752123', 'FL', 'CLAY COUNTY', '0', '13786.29', '0', '0', '13786.29', '18320.32', '0', '0', '0', '0', '29.9826', '-81.7238', 'Residential', 'Wood', '4\n'),[""]
+    ('881403', 'FL', 'CLAY COUNTY', '10935', '10935', '10935', '10935', '10935', '13790.17', '0', '0', '0', '0', '29.7735', '-82.05159', 'Residential', 'Wood', '1\n'),[""]
+    ('248341', 'FL', 'CLAY COUNTY', '117000', '117000', '117000', '117000', '117000', '86913.22', '0', '0', '0', '0', '30.18133', '-81.74089', 'Residential', 'Wood', '1\n'),[""]
+    ('280674', 'FL', 'CLAY COUNTY', '121950', '121950', '121950', '121950', '121950', '189305.42', '0', '0', '0', '0', '30.18241', '-81.74075', 'Residential', 'Wood', '1\n'),[""]
+    ('447682', 'FL', 'CLAY COUNTY', '125233.2', '125233.2', '125233.2', '125233.2', '125233.2', '149904.14', '0', '0', '0', '0', '30.166', '-81.73652', 'Residential', 'Wood', '1\n'),[""]
+    ('448094', 'FL', 'CLAY COUNTY', '1322376.3', '1322376.3', '1322376.3', '1322376.3', '1322376.3', '1438163.57', '0', '0', '0', '0', '30.063936', '-81.707664', 'Residential', 'Masonry', '3\n'),[""]
