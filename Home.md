@@ -6,6 +6,8 @@ The design is located here: [Design](https://github.com/gtoonstra/mreasy/wiki/De
 
 More design of a more [technical nature](https://github.com/gtoonstra/remap/wiki/Technical-design)
 
+A couple of [example implementations](https://github.com/gtoonstra/remap/wiki/Examples)
+
 ---
 
 ##Install dependencies
