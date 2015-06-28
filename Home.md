@@ -8,6 +8,8 @@ More design of a more [technical nature](https://github.com/gtoonstra/remap/wiki
 
 A couple of [example implementations](https://github.com/gtoonstra/remap/wiki/Examples)
 
+This is where [customizing](https://github.com/gtoonstra/remap/wiki/Customization) **remap** is described.
+
 ---
 
 ##Install dependencies
