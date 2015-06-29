@@ -12,6 +12,20 @@ A couple of [example implementations](https://github.com/gtoonstra/remap/wiki/Ex
 
 ---
 
+##Help wanted
+
+This project has come to a stage where it's important to get new people on board. Here are open general tasks to work on. If you want to help out, :
+
+* Improve the design and plumbing
+* Improve reliability, task failure handling and reporting
+* Improve installation process
+* UI design for a dashboard app (nodejs + whatever framework)
+* General UI work: logo, look & feel, icons, interaction analysis
+* Development of some new examples for map/reduce or vertex
+* Reliability testing in larger clusters
+
+---
+
 ##Install dependencies
 
 There is a minimal of dependencies for **remap**. Most are available on Ubuntu 14.10 through apt.
