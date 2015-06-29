@@ -208,3 +208,7 @@ This example reads in a CSV file of values and sorts the output by key. A sortin
     ('280674', 'FL', 'CLAY COUNTY', '121950', '121950', '121950', '121950', '121950', '189305.42', '0', '0', '0', '0', '30.18241', '-81.74075', 'Residential', 'Wood', '1\n'),[""]
     ('447682', 'FL', 'CLAY COUNTY', '125233.2', '125233.2', '125233.2', '125233.2', '125233.2', '149904.14', '0', '0', '0', '0', '30.166', '-81.73652', 'Residential', 'Wood', '1\n'),[""]
     ('448094', 'FL', 'CLAY COUNTY', '1322376.3', '1322376.3', '1322376.3', '1322376.3', '1322376.3', '1438163.57', '0', '0', '0', '0', '30.063936', '-81.707664', 'Residential', 'Masonry', '3\n'),[""]
+
+##Graph processing
+
+You can start a **vertex** job for graph processing. See the _highest_ or _pagerank_ examples for that. 
