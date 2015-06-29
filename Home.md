@@ -26,6 +26,14 @@ This project has come to a stage where it's important to get new people on board
 
 ---
 
+##Community
+
+You can subscribe to a mailing list over at freelists.org:
+
+http://www.freelists.org/list/remap
+
+---
+
 ##Install dependencies
 
 There is a minimal of dependencies for **remap**. Most are available on Ubuntu 14.10 through apt.
