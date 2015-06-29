@@ -177,7 +177,7 @@ Using a REST API client like "Advanced Rest Client" in Chrome, submit the follow
 
 You can reduce that job by starting a reducer. You need the jobid for that:
 
-    { "priority": 5, "app":"wordcount", "parallellism": 4, "type":"reducer", "jobid":<whatever-the-mapper-job-id-was, "outputdir":"wordcount-results" }
+    { "priority": 5, "app":"wordcount", "parallellism": 4, "type":"reducer", "jobid":"<whatever-the-mapper-job-id-was-for-the-mapper", "outputdir":"wordcount-results" }
     
 Check the _data_ and _job_ directories for the generated results.
 
