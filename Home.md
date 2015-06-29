@@ -121,14 +121,14 @@ First shell:
     > cd <remap_git_dir>
     > cd src
     > cd broker
-    > python broker_daemon.py
+    > python broker_daemon.py <_remap_data_dir_>
 
 Second shell:
 
     > cd <remap_git_dir>
     > cd src
     > cd node
-    > python node_daemon.py
+    > python node_daemon.py <_remap_data_dir_>
 
 We're now ready to run the first test.
 
