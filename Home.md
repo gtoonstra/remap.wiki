@@ -55,7 +55,7 @@ If nanomsg is not available (14.04?), try:
 Then install the following python packages:
 
     > sudo apt-get install python3-pip
-    > sudo python3.4 -m pip install nanomsg
+    > sudo python3.4 -m pip install nanomsg flask Flask-Classy
     > cd /tmp
     > git clone https://github.com/depl0y/pybonjour-python3.git
     > cd pybonjour-python3
@@ -94,11 +94,12 @@ Then install some python packages:
     > git clone https://github.com/tonysimpson/nanomsg-python.git
     > cd nanomsg-python/
     > sudo python3.4 setup.py build_ext --include-dirs /usr/local/include/ --library-dirs=/usr/local/lib/
-    > python3.4 install
+    > python3.4 setup.py install
     > cd ~/build
     > git clone https://github.com/depl0y/pybonjour-python3.git
     > cd pybonjour-python3
     > python3.4 setup.py install
+    > pip3.4 install flask Flask-Classy
 
 ---
 
@@ -170,7 +171,7 @@ Run any of the test files in there. The node daemon shows how it receives the re
 
 Using a REST API client like "Advanced Rest Client" in Chrome, submit the following json data to the URL:
 
-    http://127.0.0.1:5000/jobs/start
+    POST: http://127.0.0.1:5000/jobs/start
 
     { "priority": 5, "app":"wordcount", "parallellism": 4, "inputdir":"gutenberg", "type":"mapper" }
 
