@@ -142,21 +142,21 @@ Start three shells and go into the remap git directory. Then in each shell, star
 First shell:
 
     > cd <remap_git_dir>
-    > cd src
+    > cd daemons
     > cd broker
     > python broker_daemon.py <_remap_data_dir_>
 
 Second shell:
 
     > cd <remap_git_dir>
-    > cd src
+    > cd daemons
     > cd node
     > python node_daemon.py <_remap_data_dir_>
 
 Third shell:
 
     > cd <remap_git_dir>
-    > cd src
+    > cd daemons
     > cd initiator
     > python initiator.py <_remap_data_dir_>
 
