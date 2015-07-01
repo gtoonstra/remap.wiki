@@ -63,7 +63,7 @@ If nanomsg is not available (14.04?), try:
 Then install the following python packages:
 
     > sudo apt-get install python3-pip
-    > sudo python3.4 -m pip install nanomsg flask Flask-Classy
+    > sudo python3.4 -m pip install nanomsg flask flask-simple-api
     > cd /tmp
     > git clone https://github.com/depl0y/pybonjour-python3.git
     > cd pybonjour-python3
@@ -107,7 +107,7 @@ Then install some python packages:
     > git clone https://github.com/depl0y/pybonjour-python3.git
     > cd pybonjour-python3
     > python3.4 setup.py install
-    > pip3.4 install flask Flask-Classy
+    > pip3.4 install flask flask-simple-api
 
 ---
 
